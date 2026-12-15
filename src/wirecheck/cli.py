@@ -111,6 +111,21 @@ def cmd_check(args: argparse.Namespace) -> int:
     return EXIT_FINDINGS if failed(result, fail_on) else EXIT_OK
 
 
+def cmd_demo(args: argparse.Namespace) -> int:
+    from . import demo
+
+    try:
+        text, _ = demo.run(color=_use_color(args, sys.stdout), keep=Path(args.keep) if args.keep else None)
+    except ValueError as exc:
+        raise UsageError(str(exc)) from exc
+    sys.stdout.write(text)
+    if args.keep:
+        print(f"\nThe project is in {args.keep}; run `wirecheck check` there to try fixes.")
+    else:
+        print("\nTry it on your own repository: `wirecheck check` (or `wirecheck install claude`).")
+    return EXIT_OK
+
+
 def cmd_context(args: argparse.Namespace) -> int:
     from .repomap import build_context
 
@@ -272,6 +287,13 @@ def build_parser() -> argparse.ArgumentParser:
     color.add_argument("--no-color", dest="color", action="store_false")
     add_root(c)
     c.set_defaults(func=cmd_check)
+
+    dm = sub.add_parser("demo", help="see what wirecheck catches, on a built-in example project")
+    dm.add_argument("--keep", metavar="DIR", help="build the example in DIR (must be empty) and keep it")
+    dcolor = dm.add_mutually_exclusive_group()
+    dcolor.add_argument("--color", dest="color", action="store_true", default=None)
+    dcolor.add_argument("--no-color", dest="color", action="store_false")
+    dm.set_defaults(func=cmd_demo)
 
     x = sub.add_parser("context", help="print the contract card for a task")
     x.add_argument("task", help="what the agent is about to do")

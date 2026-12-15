@@ -110,7 +110,7 @@ def finding(
 
 
 def close_matches(name: str, options: Iterable[str], n: int = 3) -> list[str]:
-    return difflib.get_close_matches(name, sorted(set(options)), n=n, cutoff=0.6)
+    return difflib.get_close_matches(name, sorted(set(options)), n=n, cutoff=0.67)
 
 
 def did_you_mean(name: str, options: Iterable[str]) -> str:

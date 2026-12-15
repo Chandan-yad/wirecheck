@@ -38,13 +38,42 @@ wirecheck: 6 errors, 1 warning, 1 info (2 files checked in 0.13s)
 Every finding carries the **ground truth** the agent was missing (the real name, the real
 signature, the file and line, the hub to register in), so the agent fixes it in one step.
 
-## Install
+## Try it in ten seconds
 
 ```bash
-pip install git+https://github.com/Naman-verma-02/wirecheck
+pip install git+https://github.com/Naman-verma-02/wirecheck   # Python 3.11+, no dependencies
+wirecheck demo
 ```
 
-Python 3.11+. No runtime dependencies.
+`wirecheck demo` builds a small project, applies the kind of change an agent hands back
+as "done", and shows every finding above. `wirecheck demo --keep ./shop` leaves the
+project on disk so you can fix it and run `wirecheck check` yourself.
+
+## Why not just run pyright or mypy?
+
+Run them too: they are good at what they do, and on the "this name does not exist" half
+of the problem wirecheck and pyright agree. The other half is not a type error, so no
+type checker sees it. Same 15 agent-style defects and 5 pieces of correct-but-dynamic
+code, each tool at its usual settings ([cases and script](bench/compare/README.md)):
+
+| | wirecheck | pyright | mypy | ruff (`F`) |
+| --- | --- | --- | --- | --- |
+| hallucinated imports, members, packages, keywords; broken callers (7) | 7 | 7 | 7 | 0 |
+| new module never registered or never imported (2) | 2 | 0 | 0 | 0 |
+| copied helper (1) | 0 | 0 | 0 | 0 |
+| `pass` / gutted function / `PYTEST_CURRENT_TEST` special case (3) | 3 | 1 | 1 | 0 |
+| test skipped or deleted to go green (2) | 2 | 0 | 0 | 0 |
+| **defects caught** | **14 / 15** | **8 / 15** | **8 / 15** | **0 / 15** |
+| false alarms on correct dynamic code (5 cases) | 0 | 2 | 1 | 0 |
+
+The cases were written by the author of wirecheck, so read this as a map of *what kind*
+of mistake each tool can see, not as a contest. The miss is real: a one-line copy of an
+existing helper is ignored on purpose (`WC306` needs three statements). The evaluation on
+real pull requests below is the honest measure.
+
+wirecheck also hands the agent the fix (the real name, the real signature, the hub to
+register in), runs as a Claude Code `Stop` hook so the agent cannot finish with errors,
+and needs no annotations.
 
 ## Use it with your agent
 
@@ -202,7 +231,7 @@ so a flag does not predict rejection: reviewers merged some of these mistakes. W
 were not hand-labelled. Full report: [bench/results](bench/results/README.md).
 
 **Adversarial suite.** An independent tester wrote 14 failing cases (5 false alarms on
-correct code, 9 misses); all are fixed and kept as regression tests among the 332 tests.
+correct code, 9 misses); all are fixed and kept as regression tests among the 338 tests.
 
 **Speed.** 1,000-module repo, one changed file: 0.96 s cold, 0.54 s warm. Django's
 2,000-commit history mines in 0.19 s. The Azure SDK for Python (44,000 `.py` files) takes

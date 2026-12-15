@@ -64,10 +64,27 @@ def _reference_kind(ctx: CheckContext, m: Module, sym: Symbol) -> str:
         if any(imp.name == sym.name and imp.module == m.name for imp in other.imports):
             users.add(other.name)
     if not users:
-        return "none"
+        return "code" if _plugin_protocol(ctx, m, sym) else "none"
     if all(idx.modules[u].is_test for u in users if u in idx.modules):
         return "tests"
     return "code"
+
+
+def _plugin_protocol(ctx: CheckContext, m: Module, sym: Symbol) -> bool:
+    """`handle` in a new handler module whose siblings all define `handle`, and the module is imported.
+
+    The hub reaches the function through the module object (`HANDLERS = [orders, shipping]`,
+    then `h.handle(event)`), so there is no reference by name to find.
+    """
+    parent = m.name.rpartition(".")[0]
+    siblings = [
+        o
+        for o in ctx.index.modules.values()
+        if o.name != m.name and not o.is_package and o.name.rpartition(".")[0] == parent and not o.is_test
+    ]
+    if not siblings or not any((s := o.symbols.get(sym.name)) is not None and s.kind == sym.kind for o in siblings):
+        return False
+    return any(m.name in _imports_of(o) for o in ctx.index.modules.values() if o.name != m.name and not o.is_test)
 
 
 def _dynamic_discovery_near(ctx: CheckContext, m: Module) -> bool:

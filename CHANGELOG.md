@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 (2026-12-15)
+- `wirecheck demo`: see the findings on a built-in project, nothing to set up; `--keep DIR`
+  leaves it on disk.
+- Head-to-head with pyright, mypy and ruff on the same defects (`bench/compare/`).
+- Fix: a new plugin module's `handle` (siblings define `handle`, the hub imports the
+  module) is no longer reported as an unused function (WC301).
+- "Did you mean" suggestions need a closer match (`shop.mailer` no longer suggests `main`).
+- Release workflow: a `v*.*.*` tag publishes to PyPI and moves the `v0` tag that the
+  GitHub Action is used by.
+
 ## 0.1.0 (2026-12-13)
 First release.
 - 27 contract rules in five families: existence, interface, wiring, honesty, style.

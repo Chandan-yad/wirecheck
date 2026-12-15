@@ -269,3 +269,42 @@ def test_wc303_silent_for_private_or_directly_used_helper(repo):
         }
     )
     assert not findings_for(repo.check(), "WC303")
+
+
+PLUGIN_BASE = {
+    "app/__init__.py": "",
+    "app/handlers/__init__.py": "from app.handlers import invoices, orders, refunds\n\nHANDLERS = [invoices, orders, refunds]\n",
+    "app/handlers/invoices.py": "def handle(event):\n    return 'invoice'\n",
+    "app/handlers/orders.py": "def handle(event):\n    return 'order'\n",
+    "app/handlers/refunds.py": "def handle(event):\n    return 'refund'\n",
+}
+
+
+def test_registered_plugin_function_reached_through_module_is_not_orphan(tmp_path):
+    repo = Repo(tmp_path).write(PLUGIN_BASE).commit()
+    repo.write(
+        {
+            "app/handlers/shipping.py": "def handle(event):\n    return 'shipping'\n",
+            "app/handlers/__init__.py": "from app.handlers import invoices, orders, refunds, shipping\n\n"
+            "HANDLERS = [invoices, orders, refunds, shipping]\n",
+        }
+    )
+    assert findings_for(repo.check(), "WC301") == []
+
+
+def test_unregistered_plugin_module_is_still_reported(tmp_path):
+    repo = Repo(tmp_path).write(PLUGIN_BASE).commit()
+    repo.write({"app/handlers/shipping.py": "def handle(event):\n    return 'shipping'\n"})
+    assert findings_for(repo.check(), "WC303"), "the missing registration must still be caught"
+
+
+def test_plugin_module_with_an_extra_helper_reports_the_helper(tmp_path):
+    repo = Repo(tmp_path).write(PLUGIN_BASE).commit()
+    repo.write(
+        {
+            "app/handlers/shipping.py": "def handle(event):\n    return 'shipping'\n\n\ndef rate_table(zone):\n    return zone\n",
+            "app/handlers/__init__.py": "from app.handlers import invoices, orders, refunds, shipping\n\n"
+            "HANDLERS = [invoices, orders, refunds, shipping]\n",
+        }
+    )
+    assert [f.symbol for f in findings_for(repo.check(), "WC301")] == ["rate_table"]

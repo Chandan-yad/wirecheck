@@ -1,0 +1,161 @@
+{
+  "defects": [
+    {
+      "id": "hallucinated-module",
+      "family": "existence",
+      "wirecheck": true,
+      "pyright": true,
+      "mypy": true,
+      "ruff": false
+    },
+    {
+      "id": "hallucinated-function-import",
+      "family": "existence",
+      "wirecheck": true,
+      "pyright": true,
+      "mypy": true,
+      "ruff": false
+    },
+    {
+      "id": "hallucinated-package",
+      "family": "existence",
+      "wirecheck": true,
+      "pyright": true,
+      "mypy": true,
+      "ruff": false
+    },
+    {
+      "id": "unknown-method-on-attribute",
+      "family": "existence",
+      "wirecheck": true,
+      "pyright": true,
+      "mypy": true,
+      "ruff": false
+    },
+    {
+      "id": "wrong-keyword",
+      "family": "interface",
+      "wirecheck": true,
+      "pyright": true,
+      "mypy": true,
+      "ruff": false
+    },
+    {
+      "id": "signature-change-breaks-untouched-caller",
+      "family": "interface",
+      "wirecheck": true,
+      "pyright": true,
+      "mypy": true,
+      "ruff": false
+    },
+    {
+      "id": "renamed-function-dangling",
+      "family": "interface",
+      "wirecheck": true,
+      "pyright": true,
+      "mypy": true,
+      "ruff": false
+    },
+    {
+      "id": "missed-registration",
+      "family": "wiring",
+      "wirecheck": true,
+      "pyright": false,
+      "mypy": false,
+      "ruff": false
+    },
+    {
+      "id": "orphan-module",
+      "family": "wiring",
+      "wirecheck": true,
+      "pyright": false,
+      "mypy": false,
+      "ruff": false
+    },
+    {
+      "id": "duplicate-helper",
+      "family": "wiring",
+      "wirecheck": false,
+      "pyright": false,
+      "mypy": false,
+      "ruff": false
+    },
+    {
+      "id": "placeholder-body",
+      "family": "honesty",
+      "wirecheck": true,
+      "pyright": true,
+      "mypy": true,
+      "ruff": false
+    },
+    {
+      "id": "gutted-function",
+      "family": "honesty",
+      "wirecheck": true,
+      "pyright": false,
+      "mypy": false,
+      "ruff": false
+    },
+    {
+      "id": "test-special-casing",
+      "family": "honesty",
+      "wirecheck": true,
+      "pyright": false,
+      "mypy": false,
+      "ruff": false
+    },
+    {
+      "id": "test-skipped",
+      "family": "honesty",
+      "wirecheck": true,
+      "pyright": false,
+      "mypy": false,
+      "ruff": false
+    },
+    {
+      "id": "test-deleted",
+      "family": "honesty",
+      "wirecheck": true,
+      "pyright": false,
+      "mypy": false,
+      "ruff": false
+    }
+  ],
+  "clean": [
+    {
+      "id": "hasattr-guard",
+      "wirecheck": 0,
+      "pyright": 1,
+      "mypy": 0,
+      "ruff": 0
+    },
+    {
+      "id": "getattr-module",
+      "wirecheck": 0,
+      "pyright": 0,
+      "mypy": 0,
+      "ruff": 0
+    },
+    {
+      "id": "kwargs-forwarding",
+      "wirecheck": 0,
+      "pyright": 0,
+      "mypy": 0,
+      "ruff": 0
+    },
+    {
+      "id": "registered-handler",
+      "wirecheck": 0,
+      "pyright": 0,
+      "mypy": 0,
+      "ruff": 0
+    },
+    {
+      "id": "setattr-config",
+      "wirecheck": 0,
+      "pyright": 1,
+      "mypy": 1,
+      "ruff": 0
+    }
+  ]
+}
